@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-add_library(services Service.cpp Agency.cpp Order.cpp)
+add_library(services Service.cpp)
 target_include_directories(services PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_options(services PRIVATE
     $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:-Wall;-Wextra;-Wpedantic>

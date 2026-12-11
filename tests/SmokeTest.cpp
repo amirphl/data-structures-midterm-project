@@ -1,9 +1,16 @@
-#include <cassert>
 #include <iostream>
 #include <sstream>
 #include <string>
 #include "Agency.h"
 #include "Service.h"
+
+namespace {
+bool require(bool condition, const char *message) {
+    if (!condition)
+        std::cerr << "Smoke test failed: " << message << std::endl;
+    return condition;
+}
+}
 
 int main() {
     Service service;
@@ -26,12 +33,15 @@ int main() {
     const std::size_t early = text.find("early-high");
     const std::size_t lateHigh = text.find("late-high");
     const std::size_t low = text.find("late-low");
-    assert(early != std::string::npos);
-    assert(lateHigh != std::string::npos);
-    assert(low != std::string::npos);
-    assert(early < lateHigh && lateHigh < low);
-    assert(text.find("Agency central orders", early + 1) != std::string::npos);
+    bool passed = require(early != std::string::npos, "early high-priority order missing");
+    passed = require(lateHigh != std::string::npos, "late high-priority order missing") && passed;
+    passed = require(low != std::string::npos, "low-priority order missing") && passed;
+    passed = require(early < lateHigh && lateHigh < low, "orders have incorrect priority or arrival order") && passed;
+    passed = require(text.find("Agency central orders", early + 1) != std::string::npos,
+                     "orders were not removed after listing") && passed;
 
+    if (!passed)
+        return 1;
     std::cout << "Service, agency, and priority-order smoke test passed." << std::endl;
     return 0;
 }
