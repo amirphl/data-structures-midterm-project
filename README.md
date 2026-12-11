@@ -63,4 +63,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and pull requests can use th
 
 ## License
 
-No license has been selected yet. Contact the repository owner before reusing or distributing this code.
+This project is licensed under the [MIT License](LICENSE).
