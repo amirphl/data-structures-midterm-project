@@ -1,0 +1,9 @@
+add service repair
+add subservice engine to repair with index 0
+add agency central
+add offer repair from central
+list agencies
+list services
+order engine from central for alice priority 1 index 0
+list orders central
+exit

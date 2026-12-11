@@ -1,76 +1,61 @@
-#include <iostream>
-#include <ctime>
 #include <chrono>
+#include <cstdint>
+#include <iostream>
 #include <sstream>
+#include <string>
 #include <vector>
-#include "Service.h"
 #include "Agency.h"
-
-class milliseconds;
-
-using namespace std;
+#include "Service.h"
 
 int main() {
+    Service service;
+    Agency agency(&service);
+    std::string command;
 
-    Service *ser = new Service();
-    Agency *agency = new Agency(ser);
-    string command;
-    char split_char = ' ';
-    vector<string> tokens;
-    while (1) {
-        getline(cin, command);
-        istringstream split(command);
-        for (string each; getline(split, each, split_char); tokens.push_back(each));
+    while (std::getline(std::cin, command)) {
+        std::istringstream input(command);
+        std::vector<std::string> tokens;
+        for (std::string token; input >> token;)
+            tokens.push_back(token);
+
+        if (tokens.empty())
+            continue;
+        if (tokens[0] == "exit")
+            break;
+
         try {
-            if (tokens.at(0) == "add") {
-                if (tokens.at(1) == "service")
-                    ser->addService(tokens.at(2));
-                if (tokens.at(1) == "subservice") {
-                    stringstream geek(tokens.at(6));
-                    int index = 0;
-                    geek >> index;
-                    ser->addSubService(tokens.at(2), tokens.at(4), index);
-                }
-                if (tokens.at(1) == "offer")
-                    agency->addOffer(tokens.at(2), tokens.at(4));
-                if (tokens.at(1) == "agency")
-                    agency->addAgency(tokens.at(2));
-            }
-            if (tokens.at(0) == "list") {
-                if (tokens.at(1) == "services")
-                    agency->listServices();
-                if (tokens.at(1) == "agencies")
-                    agency->listAgencies();
-                if (tokens.at(1) == "services" && tokens.at(2) == "from")
-                    ser->listServicesFrom(tokens.at(3));
-                if (tokens.at(1) == "orders")
-                    agency->listOrder(tokens.at(2));
-            }
-            if (tokens.at(0) == "delete")
-                agency->deleteService(tokens.at(1), tokens.at(3));
-            if (tokens.at(0) == "order") {
-                __int64 time = chrono::duration_cast<chrono::milliseconds>(
-                        chrono::system_clock::now().time_since_epoch()).count();
-                stringstream geek(tokens.at(7));
-                int immediacy_level = 0;
-                geek >> immediacy_level;
-                stringstream geek2(tokens.at(8));
-                int index = 0;
-                geek2 >> index;
-                agency->order(tokens.at(1), tokens.at(3), tokens.at(5), immediacy_level, time, index);
-            }
-            if (tokens.at(0) == "all")
-                ser->listServices();
-            if (tokens.at(0) == "exit")
-                break;
-        } catch (out_of_range &ex) {
-            cout << "\nOut of range exception caught.\n" << ex.what() << endl;
+            if (tokens[0] == "add" && tokens.at(1) == "service")
+                service.addService(tokens.at(2));
+            else if (tokens[0] == "add" && tokens.at(1) == "subservice")
+                service.addSubService(tokens.at(2), tokens.at(4), std::stoi(tokens.at(7)));
+            else if (tokens[0] == "add" && tokens.at(1) == "offer")
+                agency.addOffer(tokens.at(2), tokens.at(4));
+            else if (tokens[0] == "add" && tokens.at(1) == "agency")
+                agency.addAgency(tokens.at(2));
+            else if (tokens[0] == "list" && tokens.at(1) == "services" && tokens.size() == 2)
+                agency.listServices();
+            else if (tokens[0] == "list" && tokens.at(1) == "agencies")
+                agency.listAgencies();
+            else if (tokens[0] == "list" && tokens.at(1) == "services" && tokens.at(2) == "from")
+                service.listServicesFrom(tokens.at(3));
+            else if (tokens[0] == "list" && tokens.at(1) == "orders")
+                agency.listOrder(tokens.at(2));
+            else if (tokens[0] == "delete")
+                agency.deleteService(tokens.at(1), tokens.at(3));
+            else if (tokens[0] == "order") {
+                const std::int64_t time = std::chrono::duration_cast<std::chrono::milliseconds>(
+                        std::chrono::system_clock::now().time_since_epoch()).count();
+                agency.order(tokens.at(1), tokens.at(3), tokens.at(5), std::stoi(tokens.at(7)),
+                             time, std::stoi(tokens.at(9)));
+            } else if (tokens[0] == "all")
+                service.listServices();
+            else
+                std::cout << "Unknown or incomplete command." << std::endl;
+        } catch (const std::out_of_range &) {
+            std::cout << "Unknown or incomplete command." << std::endl;
+        } catch (const std::invalid_argument &) {
+            std::cout << "Numeric arguments must be valid integers." << std::endl;
         }
-        tokens.clear();
     }
-
-    delete (ser);
-    delete (agency);
     return 0;
 }
-

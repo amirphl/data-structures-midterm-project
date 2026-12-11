@@ -10,6 +10,7 @@
 #include <string>
 #include <stdlib.h>
 #include <stack>
+#include <vector>
 
 using namespace std;
 
@@ -62,8 +63,8 @@ private:
     //a and b are used for avoiding creation 2 Node with same name.
     //if you try to build 2 Nodes with same names , program tries to add an index
     //to end of second Node to distinguish between them .
-    string a[100];
-    int b[100];
+    vector<string> a;
+    vector<int> b;
 
 
     //This index is used for determining last section of array of a or b which is full.
@@ -76,7 +77,7 @@ private:
      * @param i             is used for distinguish between 2 Nodes which have same names
      * @return              the address of new Node
      */
-    Node *createNode(string service_name, int i) {
+    Node *createNode(const string &service_name, int i) {
         Node *node = new Node();
         node->service_name = service_name;
         node->next = nullptr;
@@ -94,7 +95,7 @@ private:
      * @param start
      * @return
      */
-    Node *findParent(string service_name, string sub_service_name, Node *start, int ind) {
+    Node *findParent(const string &service_name, const string &sub_service_name, Node *start, int ind) {
         //The stack is created for checking that adding this sub service
         //to its parent may create a loop or not
         stack<Node *> *s = new stack<Node *>();
@@ -128,7 +129,7 @@ private:
      * @param ind
      * @return
      */
-    Node *findParent(string name, Node *p, stack<Node *> *s, int ind) {
+    Node *findParent(const string &name, Node *p, stack<Node *> *s, int ind) {
         //if p is NULL
         //pop from stack and resuming dfs processing
         if (!p) {
@@ -192,15 +193,16 @@ public:
         root = new Node();
         root->next = nullptr;
         root->child = nullptr;
-        for (int i = 0; i < 20; i++) {
-            a[i] = " ";
-            b[i] = 0;
-        }
+        a.reserve(100);
+        b.reserve(100);
     }
 
-    ~Service(){
-
+    ~Service() {
+        deleteNode(root);
     }
+
+    Service(const Service &) = delete;
+    Service &operator=(const Service &) = delete;
 
     /**
      * Add a Service to Generalized Linked List by creating a new Node.
@@ -208,12 +210,12 @@ public:
      * Time Complexity: O(1) with ignoring number of Services in GList.
      * @param service_name      name of service for passing to createNode function .
      */
-    void addService(string service_name) {
+    void addService(const string &service_name) {
 
         //If this service is available , terminate the function.
         Node *start = root;
         Node *p = root;
-        while (start = start->next) {
+        while ((start = start->next)) {
             if (start->service_name == service_name) {
                 cout << "Can not add this service because the service is available." << endl;
                 cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
@@ -314,7 +316,7 @@ public:
     * @param parent
     * @param ind
     */
-    void addSubService(string sub_service_name, string parent, int ind) {
+    void addSubService(const string &sub_service_name, const string &parent, int ind) {
 
         //Check there is parent in list or not .
         Node *p = findParent(parent, sub_service_name, root, ind);
@@ -361,7 +363,8 @@ public:
         }
 
         if (!flag) {
-            a[index] = sub_service_name;
+            a.push_back(sub_service_name);
+            b.push_back(0);
             index++;
             identifier = 0;
         }
@@ -392,9 +395,9 @@ public:
      * @param service_name
      * @return Node*
      */
-    Node *getRefrenceToMainService(string service_name) {
+    Node *getRefrenceToMainService(const string &service_name) {
         Node *p = root;
-        while (p = p->next) {
+        while ((p = p->next)) {
             if (p->service_name == service_name) {
                 p->agency++;
                 return p;
@@ -412,10 +415,10 @@ public:
      * reason same as the reasons in documentation of listServicesFrom method
      * @param service_name
      */
-    void deleteMainService(string service_name) {
+    void deleteMainService(const string &service_name) {
         Node *p = root;
         Node *pre = root;
-        while (p = p->next) {
+        while ((p = p->next)) {
             if (p->service_name == service_name) {
                 if (!p->agency)
                     break;
@@ -441,10 +444,10 @@ public:
      * For checking time complexity , this assumption is true.
      * @param service_name
      */
-    void listServicesFrom(string service_name) {
+    void listServicesFrom(const string &service_name) {
 
         Node *p = root;
-        while (p = p->next) {
+        while ((p = p->next)) {
             if (p->service_name == service_name) {
                 cout << "Sub services of " << service_name << p->identifier << " : " << endl;
                 print(p->child);
@@ -467,7 +470,7 @@ public:
      * @param parent
      * @return boolean
      */
-    bool contain(string service_name, Node *parent, int identifier) {
+    bool contain(const string &service_name, Node *parent, int identifier) {
         if (!parent)
             return 0;
 
@@ -496,7 +499,7 @@ public:
             return;
         }
         Node *p = root;
-        while (p = p->next) {
+        while ((p = p->next)) {
             cout << " - - - - - - -" << endl;
             cout << p->service_name << " sub services : " << endl;
             DFSServices(p->child);
