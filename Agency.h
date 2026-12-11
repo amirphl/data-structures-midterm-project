@@ -1,497 +1,223 @@
-//
-// Created by Yana on 09/12/2017.
-//
-
 #ifndef MIDTERMPRO_AGENCY_H
 #define MIDTERMPRO_AGENCY_H
 
-
+#include <algorithm>
+#include <cstdint>
 #include <iostream>
 #include <string>
-#include <stdlib.h>
-#include "Service.h"
-#include "Order.h"
-#include <ctime>
 #include <vector>
+#include "Order.h"
+#include "Service.h"
 
-using namespace std;
-
-/**
- * class ANode is built for storing data of a agency.
- * we create a ANode for each Agency.
- */
 class ANode {
-
 private:
-    /**
-     * cast the max_heap vector to a vector which contains elements in MAX_HEAP format
-     * by using algorithm which its time complexity is O(log n)
-     * @param loc   location of last order in max_heap vector ( index )
-     */
-    void castToMaxHeap(int loc) {
-        if (loc - 1 == 0)
-            return;
-        int parent = (loc / 2) - 1;
-        if (max_heap.at(parent)->priority < max_heap.at(loc - 1)->priority)
-            return;
-
-        if (max_heap.at(parent)->priority == max_heap.at(loc - 1)->priority) {
-            if (max_heap.at(parent)->time <= max_heap.at(loc - 1)->time)
-                return;
-            else {
-                Order *temp = max_heap.at(parent);
-                max_heap.at(parent) = max_heap.at(loc - 1);
-                max_heap.at(loc - 1) = temp;
-                castToMaxHeap(parent + 1);
-                return;
-            }
-        }
-
-        if (max_heap.at(parent)->priority > max_heap.at(loc - 1)->priority) {
-            Order *temp = max_heap.at(parent);
-            max_heap.at(parent) = max_heap.at(loc - 1);
-            max_heap.at(loc - 1) = temp;
-            castToMaxHeap(parent + 1);
-            return;
-        }
-    }
-
-    /**
-     * Heapify Max_Heap by starting at root recursively.
-     * Time Complexity : O(log n)
-     * @param loc       is root of a sub tree that most being heapify.
-     */
-    void change(int loc) {
-        if (loc >= max)
-            return;
-        int c1 = (loc + 1) * 2 - 1;
-        int c2 = (loc + 1) * 2;
-
-        if (c1 >= max)
-            return;
-        if (c2 >= max) {
-            Order *t = new Order();
-            t->priority = INT8_MAX;
-            max_heap.at(c2) = t;
-        }
-
-        //
-        if (max_heap.at(loc)->priority < max_heap.at(c1)->priority &&
-            max_heap.at(loc)->priority < max_heap.at(c2)->priority)
-            return;
-
-        if (max_heap.at(loc)->priority == max_heap.at(c1)->priority &&
-            max_heap.at(loc)->priority < max_heap.at(c2)->priority) {
-            if (max_heap.at(loc)->time <= max_heap.at(c1)->time)return;
-            swap(loc, c1);
-            change(c1);
-        }
-
-        if (max_heap.at(loc)->priority > max_heap.at(c1)->priority &&
-            max_heap.at(loc)->priority < max_heap.at(c2)->priority) {
-            swap(loc, c1);
-            change(c1);
-        }
-
-        //
-
-        if (max_heap.at(loc)->priority < max_heap.at(c1)->priority &&
-            max_heap.at(loc)->priority == max_heap.at(c2)->priority) {
-            if (max_heap.at(loc)->time <= max_heap.at(c2)->time)return;
-            swap(loc, c2);
-            change(c2);
-        }
-
-        if (max_heap.at(loc)->priority == max_heap.at(c1)->priority &&
-            max_heap.at(loc)->priority == max_heap.at(c2)->priority) {
-            if (max_heap.at(loc)->time < max_heap.at(c1)->time && max_heap.at(loc)->time < max_heap.at(c2)->time)return;
-            if (max_heap.at(c1)->time < max_heap.at(loc)->time && max_heap.at(c1)->time < max_heap.at(c2)->time) {
-                swap(loc, c1);
-                change(c1);
-            }
-            if (max_heap.at(c2)->time < max_heap.at(loc)->time && max_heap.at(c2)->time < max_heap.at(c1)->time) {
-                swap(loc, c2);
-                change(c2);
-            }
-        }
-
-        if (max_heap.at(loc)->priority > max_heap.at(c1)->priority &&
-            max_heap.at(loc)->priority == max_heap.at(c2)->priority) {
-            swap(loc, c1);
-            change(c1);
-        }
-
-        //
-
-        if (max_heap.at(loc)->priority < max_heap.at(c1)->priority &&
-            max_heap.at(loc)->priority > max_heap.at(c2)->priority) {
-            swap(loc, c2);
-            change(c2);
-        }
-
-        if (max_heap.at(loc)->priority == max_heap.at(c1)->priority &&
-            max_heap.at(loc)->priority > max_heap.at(c2)->priority) {
-            swap(loc, c2);
-            change(c2);
-        }
-
-        if (max_heap.at(loc)->priority > max_heap.at(c1)->priority &&
-            max_heap.at(loc)->priority > max_heap.at(c2)->priority) {
-            if (max_heap.at(c1)->priority > max_heap.at(c2)->priority) {
-                swap(loc, c2);
-                change(c2);
-            }
-            if (max_heap.at(c1)->priority < max_heap.at(c2)->priority) {
-                swap(loc, c1);
-                change(c1);
-            }
-            if (max_heap.at(c1)->time > max_heap.at(c2)->time) {
-                swap(loc, c2);
-                change(c2);
-            }
-            if (max_heap.at(c1)->time < max_heap.at(c2)->time) {
-                swap(loc, c1);
-                change(c1);
-            } else {
-                swap(loc, c1);
-                change(c1);
-            }
-        }
-    }
-
-    /**
-     * swap index a content and index b content in Vector oreder.
-     * @param a
-     * @param b
-     */
-    void swap(int a, int b) {
-        Order *temp = max_heap.at(a);
-        max_heap.at(a) = max_heap.at(b);
-        max_heap.at(b) = temp;
+    static bool laterOrder(const Order *left, const Order *right) {
+        if (left->priority != right->priority)
+            return left->priority > right->priority;
+        return left->time > right->time;
     }
 
 public:
-    string agency_name;
-    ANode *next;
-    vector<Node *> nodes;
-    vector<Order *> max_heap;
-    int max = 0;
-    int index = 0;
+    std::string agency_name;
+    ANode *next = nullptr;
+    std::vector<Node *> nodes;
+    std::vector<Order *> max_heap;
 
-    void castToMaxHeap() {
-        castToMaxHeap(max);
+    ~ANode() {
+        for (Order *order : max_heap)
+            delete order;
     }
 
-    /**
-     * This method replaces the first element of order Victor with last element
-     * then decreases max 1 unit , then heapify Vector with calling change(0).
-     */
+    void addOrder(Order *order) {
+        max_heap.push_back(order);
+        std::push_heap(max_heap.begin(), max_heap.end(), laterOrder);
+    }
+
+    Order *nextOrder() const {
+        return max_heap.empty() ? nullptr : max_heap.front();
+    }
+
     void satisfy_max_heap() {
-        if (max == 0)
+        if (max_heap.empty())
             return;
-        delete (max_heap.at(0));
-        max_heap.at(0) = max_heap.at(max - 1);
-        max--;
-        change(0);
+        std::pop_heap(max_heap.begin(), max_heap.end(), laterOrder);
+        delete max_heap.back();
+        max_heap.pop_back();
     }
 };
 
 class Agency {
 private:
     ANode *root;
-    //an instance of Service class for doing some operation like add Offer , ...
     Service *se;
 
-    /**
-     * Find intended agency and return a reference to it.
-     * @param agency_name
-     * @return
-     */
-    ANode *whereIsAgency(string agency_name) {
+    ANode *whereIsAgency(const std::string &agency_name) const {
         ANode *p = root;
-        while (p = p->next)
+        while ((p = p->next))
             if (p->agency_name == agency_name)
                 return p;
-        return p;
+        return nullptr;
     }
 
-    /**
-     * Is there any Service with name service_name among services of intended agency?
-     * if yes , return true
-     * else return false.
-     * also determine location of Service among services Vector of intended agency.
-     * @param service_name
-     * @param agency
-     * @param loc
-     * @return
-     */
-    bool contain(string service_name, ANode *agency, int &loc) {
-        for (int i = 0; i < agency->index; i++)
-            if (agency->nodes.at(i)->service_name == service_name) {
-                loc = i;
+    bool contain(const std::string &service_name, ANode *agency, int &loc) const {
+        for (std::size_t i = 0; i < agency->nodes.size(); i++)
+            if (agency->nodes[i]->service_name == service_name) {
+                loc = static_cast<int>(i);
                 return true;
             }
-
         return false;
     }
 
 public:
+    explicit Agency(Service *s) : root(new ANode()), se(s) {
+        if (!se)
+            std::cout << "Error : Null service class to Agency constructor ." << std::endl;
+    }
 
-    /**
-     * Constructor of class Agency
-     * in this section ,
-     * create a redundant node for adding in first of agencies Linked List
-     * to simplify deletion and iteration and ... on Linked List.
-     * also
-     * getting an instance of Service class to do next operations.
-     * @param s
-     */
-    Agency(Service *s) {
-        root = new ANode();
-        root->next = nullptr;
-        se = s;
-        if (!se) {
-            cout << "Error : Null service class to Agency constructor ." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+    ~Agency() {
+        while (root) {
+            ANode *next = root->next;
+            delete root;
+            root = next;
         }
     }
 
+    Agency(const Agency &) = delete;
+    Agency &operator=(const Agency &) = delete;
 
-    /**
-     * Add an agency to linked list of agencies.
-     * also prevent form adding two Agency with same name.
-     * @param agency_name
-     */
-    void addAgency(string agency_name) {
-
+    void addAgency(const std::string &agency_name) {
         ANode *p = root;
-        ANode *q = root;
-        while (p = p->next) {
+        while (p->next) {
+            p = p->next;
             if (p->agency_name == agency_name) {
-                cout << "Error : Agency " << agency_name << " exists." << endl;
-                cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+                std::cout << "Error : Agency " << agency_name << " exists." << std::endl;
                 return;
             }
-            q = q->next;
         }
 
         ANode *temp = new ANode();
         temp->agency_name = agency_name;
-        temp->next = nullptr;
-
-        q->next = temp;
-        cout << "Agency " << agency_name << " added successfully." << endl;
-        cout << " - - - - - - - - - - - - - - - - - - - - - - - - - - - - " << endl;
+        p->next = temp;
+        std::cout << "Agency " << agency_name << " added successfully." << std::endl;
     }
 
-    /**
-     * Print all agencies names.
-     */
-    void listAgencies() {
+    void listAgencies() const {
         if (!root->next) {
-            cout << "No agency is in list." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+            std::cout << "No agency is in list." << std::endl;
             return;
         }
-        cout << "list of agencies :\n";
+        std::cout << "list of agencies :\n";
         ANode *q = root;
-        while (q = q->next)
-            cout << q->agency_name + " , ";
-        cout << endl;
-        cout << " - - - - - - - - - - - - - - - - - - - - - - - - - - - - " << endl;
+        while ((q = q->next))
+            std::cout << q->agency_name << " , ";
+        std::cout << std::endl;
     }
 
-    /**
-     * Print all services of each agency respectively.
-     * This process is executed by calling DFSServices method on each service of each agency.
-     */
-    void listServices() {
+    void listServices() const {
         if (!root->next) {
-            cout << "No agency is in list." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+            std::cout << "No agency is in list." << std::endl;
             return;
         }
         ANode *p = root;
-        while (p = p->next) {
-            cout << " - - - - - - -" << endl;
-            cout << p->agency_name << " services : " << endl;
-            for (int i = 0; i < p->index; i++) {
-                cout << p->nodes.at(i)->service_name << " ---> ";
-                se->DFSServices(p->nodes.at(i)->child);
-                cout << "\n";
+        while ((p = p->next)) {
+            std::cout << " - - - - - - -" << std::endl;
+            std::cout << p->agency_name << " services : " << std::endl;
+            for (Node *node : p->nodes) {
+                std::cout << node->service_name << " ---> ";
+                se->DFSServices(node->child);
+                std::cout << "\n";
             }
         }
     }
 
-    /**
-     * Add an service to service Vector of intended agency.
-     * with handling undefined behaviours like adding a service twice to an agency , ...
-     * @param service_name
-     * @param agency_name
-     */
-    void addOffer(string service_name, string agency_name) {
-
+    void addOffer(const std::string &service_name, const std::string &agency_name) {
         ANode *p = whereIsAgency(agency_name);
-
         if (!p) {
-            cout << "Error : There is no agency named " << agency_name << " ." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+            std::cout << "Error : There is no agency named " << agency_name << " ." << std::endl;
             return;
         }
 
-        int r;// no usage
-        if (contain(service_name, p, r)) {
-            cout << "Error : This service is available in this agency." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+        int location = 0;
+        if (contain(service_name, p, location)) {
+            std::cout << "Error : This service is available in this agency." << std::endl;
             return;
         }
 
         Node *node = se->getRefrenceToMainService(service_name);
         if (!node) {
-            cout << "Error : There is no service named " << service_name << " ." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+            std::cout << "Error : There is no service named " << service_name << " ." << std::endl;
             return;
         }
 
         p->nodes.push_back(node);
-        p->index++;
-        cout << "Service " << service_name << " added to agency " << agency_name << " successfully." << endl;
-        cout << " - - - - - - - - - - - - - - - - - - - - - - - - - - - - " << endl;
+        std::cout << "Service " << service_name << " added to agency " << agency_name << " successfully." << std::endl;
     }
 
-    /**
-     * Delete a service from service Vector of agency
-     * also if no agency points to that service , delete service
-     * by calling deleteMainService Method of Service Class.
-     * @param service_name
-     * @param agency_name
-     */
-    void deleteService(string service_name, string agency_name) {
+    void deleteService(const std::string &service_name, const std::string &agency_name) {
         ANode *p = whereIsAgency(agency_name);
         if (!p) {
-            cout << "Error : There is no agency named " << agency_name << " ." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+            std::cout << "Error : There is no agency named " << agency_name << " ." << std::endl;
             return;
         }
 
         int loc = -1;
         if (!contain(service_name, p, loc)) {
-            cout << "Error : This agency does not contain service " << service_name << " ." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+            std::cout << "Error : This agency does not contain service " << service_name << " ." << std::endl;
             return;
         }
 
-        try {
-            p->nodes.at(loc) = p->nodes.at(p->index - 1);
-        } catch (out_of_range &ex) {
-            cout << ex.what() << endl;
-        }
-        p->index--;
-
+        p->nodes.erase(p->nodes.begin() + loc);
         se->deleteMainService(service_name);
-        cout << "Service " << service_name << " deleted from agency " << agency_name << " successfully." << endl;
+        std::cout << "Service " << service_name << " deleted from agency " << agency_name << " successfully." << std::endl;
     }
 
-    /**
-     * Order to agency.
-     * Create an instance of Order and set values and add it to order Vector of agency.
-     * with handling errors which may occur.
-     * After operation , heapify the order vector.
-     * @param service_name
-     * @param agency_name
-     * @param customer_name
-     * @param priority
-     * @param time
-     */
-    void order(string service_name, string agency_name, string customer_name, int priority,
-               __int64 time, int identifier) {
-        ANode *p = root;
-        bool flag = false;
-        while (p = p->next) {
-            if (p->agency_name == agency_name) {
-                flag = true;
-                break;
-            }
-        }
-
-        if (!flag) {
-            cout << "Error : There is no agency named " << agency_name << " ." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+    void order(const std::string &service_name, const std::string &agency_name,
+               const std::string &customer_name, int priority, std::int64_t time, int identifier) {
+        ANode *p = whereIsAgency(agency_name);
+        if (!p) {
+            std::cout << "Error : There is no agency named " << agency_name << " ." << std::endl;
             return;
         }
 
-        bool res = 0;
-        for (int i = 0; i < p->index; i++) {
-            res = res || se->contain(service_name, p->nodes.at(i), identifier);
-            if (res)
+        bool found = false;
+        for (Node *node : p->nodes) {
+            found = se->contain(service_name, node, identifier);
+            if (found)
                 break;
         }
-
-        if (!res) {
-            cout << "Error : There is no service named " << service_name << " with input index." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+        if (!found) {
+            std::cout << "Error : There is no service named " << service_name << " with input index." << std::endl;
             return;
         }
 
-//        if (p->max == MAX_SIZE) {
-//            cout << "Error : list of orders is full . try later ." << endl;
-//            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
-//            return;
-//        }
-
-
-        Order *order = new Order();
-        order->service_name = service_name;
-        order->agency_name = agency_name;
-        order->customer_name = customer_name;
-        order->priority = priority;
-        order->time = time;
-        order->identifier = identifier;
-
-        p->max_heap.push_back(order);
-        p->max++;
-        p->castToMaxHeap();
-        cout << "Your order added to list of orders of agency successfully." << endl;
-        cout << " - - - - - - - - - - - - - - - - - - - - - - - - - - - - " << endl;
+        Order *new_order = new Order();
+        new_order->service_name = service_name;
+        new_order->agency_name = agency_name;
+        new_order->customer_name = customer_name;
+        new_order->priority = priority;
+        new_order->time = time;
+        new_order->identifier = identifier;
+        p->addOrder(new_order);
+        std::cout << "Your order added to list of orders of agency successfully." << std::endl;
     }
 
-    /**
-     * Printing Orders of agency.
-     * Time Complexity is O( n log n ) . because at first iterate on Vector of orders - O(n)
-     * then heapify the max_heap of agency - O(nlogn).
-     * @param agency_name
-     */
-    void listOrder(string agency_name) {
-        ANode *p = root;
-        bool flag = false;
-        while (p = p->next) {
-            if (p->agency_name == agency_name) {
-                flag = true;
-                break;
-            }
-        }
-
-        if (!flag) {
-            cout << "Error : There is no agency named " << agency_name << " for doing its orders ." << endl;
-            cout << " * * * * * * * * * * * * * * * * * * * * * * * * * * * *  " << endl;
+    void listOrder(const std::string &agency_name) {
+        ANode *p = whereIsAgency(agency_name);
+        if (!p) {
+            std::cout << "Error : There is no agency named " << agency_name << " for doing its orders ." << std::endl;
             return;
         }
 
-        cout << "Agency " << agency_name << " orders : " << endl;
-        int counter = p->max;
-        for (int i = 0; i < counter; i++) {
-            cout << i + 1 << "- " << endl << "service name : " << p->max_heap.at(0)->service_name
-                 << p->max_heap.at(0)->identifier
-                 << " , " <<
-                 "customer name : " << p->max_heap.at(0)->customer_name << endl << "priority : " <<
-                 p->max_heap.at(0)->priority << " , " << "time : " << p->max_heap.at(0)->time << endl;
+        std::cout << "Agency " << agency_name << " orders : " << std::endl;
+        int counter = 0;
+        while (Order *order = p->nextOrder()) {
+            std::cout << ++counter << "- " << std::endl
+                      << "service name : " << order->service_name << order->identifier
+                      << " , customer name : " << order->customer_name << std::endl
+                      << "priority : " << order->priority << " , time : " << order->time << std::endl;
             p->satisfy_max_heap();
         }
-        cout << " - - - - - - - - - - - - - - - - - - - - - - - - - - - - " << endl;
-
-        p->max = 0;
     }
 };
-
 
 #endif //MIDTERMPRO_AGENCY_H

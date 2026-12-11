@@ -1,23 +1,17 @@
-//
-// Created by Yana on 09/12/2017.
-//
-
 #ifndef MIDTERMPRO_ORDER_H
 #define MIDTERMPRO_ORDER_H
 
-#include "string"
-
-using namespace std;
+#include <cstdint>
+#include <string>
 
 class Order {
 public:
-    string service_name;
-    string agency_name;
-    string customer_name;
+    std::string service_name;
+    std::string agency_name;
+    std::string customer_name;
     int priority;
-    __int64 time;
+    std::int64_t time;
     int identifier;
 };
-
 
 #endif //MIDTERMPRO_ORDER_H
